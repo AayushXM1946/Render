@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  redroid-cloud-phone:
+    image: redroid/redroid:14.0.0_64only-gms-libndk
+    container_name: cloudphone_${INSTANCE_ID:-node01}
+    privileged: true
+    restart: unless-stopped
+    shm_size: "4g"
+    ports:
+      - "${ADB_EXTERNAL_PORT:-15555}:5555"
+      - "${SCRCPY_WEBRTC_PORT:-18443}:8443"
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/binder:/dev/binder
+      - /dev/hwbinder:/dev/hwbinder
+      - /dev/vndbinder:/dev/vndbinder
+    volumes:
+      - ./data/${INSTANCE_ID:-node01}:/data
+      - ./overlays/gms-arm-translation/system:/system_ext/gms:ro
+    command:
+      - androidboot.redroid_width=${SCREEN_WIDTH:-1080}
+      - androidboot.redroid_height=${SCREEN_HEIGHT:-1920}
+      - androidboot.redroid_dpi=420
+      - androidboot.redroid_fps=${STREAM_FPS:-60}
+      - androidboot.redroid_gpu_mode=host
+      - ro.product.cpu.abilist=x86_64,arm64-v8a,x86,armeabi-v7a,armeabi
+      - ro.product.cpu.abilist64=x86_64,arm64-v8a
+      - ro.dalvik.vm.native.bridge=libndk_translation.so
+      - ro.enable.native.bridge.exec=1
+      - ro.build.fingerprint=google/husky/husky:14/UQ1A.240205.004/11269751:user/release-keys
+      - ro.product.manufacturer=Google
+      - ro.product.model=Pixel 8 Pro
+      - ro.boot.verifiedbootstate=green
+      - ro.boot.flash.locked=1
